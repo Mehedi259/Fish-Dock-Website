@@ -9,12 +9,19 @@ import {
   SystemSettings
 } from '@/types';
 
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8001/api/v1';
+const API_BASE_URL =
+  typeof window === 'undefined'
+    ? process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8001/api/v1'
+    : process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8001/api/v1';
 
 async function fetchJson<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const url = `${API_BASE_URL}${endpoint}`;
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 10000); // 10s timeout
+  const timeoutMs = typeof window === 'undefined' ? 8000 : 15000;
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs);
+
+  const method = (options?.method || 'GET').toUpperCase();
+  const isCacheablePublicGet = method === 'GET' && !endpoint.startsWith('/orders/track');
 
   try {
     const res = await fetch(url, {
@@ -24,7 +31,11 @@ async function fetchJson<T>(endpoint: string, options?: RequestInit): Promise<T>
         'Content-Type': 'application/json',
         ...options?.headers,
       },
-      cache: 'no-store',
+      ...(options?.cache || (options as { next?: unknown })?.next
+        ? {}
+        : isCacheablePublicGet
+          ? { next: { revalidate: 30 } }
+          : { cache: 'no-store' }),
     });
     clearTimeout(timeoutId);
 
@@ -341,7 +352,7 @@ export async function getPublicSettings(): Promise<SystemSettings> {
     return res.data;
   } catch (err) {
     return {
-      WHATSAPP_BUSINESS_NUMBER: '+8801712345678',
+      WHATSAPP_BUSINESS_NUMBER: '+31 6 87620061',
       STORE_NAME: 'Fish Dock',
       STORE_TAGLINE: 'Fresh River & Sea Fish Direct from Trusted Fishermen to Your Home',
       STORE_PHONE: '+8801712345678',
@@ -504,7 +515,7 @@ export async function submitOrder(payload: CreateOrderPayload): Promise<{ order:
     ].filter(Boolean);
 
     const message_text = messageLines.join('\n');
-    const wa_number = '8801712345678';
+    const wa_number = '31687620061';
     const deep_link = `https://wa.me/${wa_number}?text=${encodeURIComponent(message_text)}`;
 
     const mockOrder: Order = {

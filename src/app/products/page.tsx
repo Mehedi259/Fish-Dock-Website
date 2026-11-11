@@ -21,7 +21,7 @@ interface ProductsPageProps {
   }>;
 }
 
-export const revalidate = 0;
+export const revalidate = 30;
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
   const resolvedParams = await searchParams;
@@ -42,7 +42,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   ]);
 
   const activeCategory = categories.find((c) => c.slug === resolvedParams.category);
-  const whatsappNumber = settings.WHATSAPP_BUSINESS_NUMBER || '+8801712345678';
+  const whatsappNumber = settings.WHATSAPP_BUSINESS_NUMBER || '+31 6 87620061';
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col selection:bg-sky-100 selection:text-[#0f4c81]">

@@ -12,7 +12,7 @@ interface ProductCardProps {
   whatsappNumber?: string;
 }
 
-export default function ProductCard({ product, whatsappNumber = '+8801712345678' }: ProductCardProps) {
+export default function ProductCard({ product, whatsappNumber = '+31 6 87620061' }: ProductCardProps) {
   const [isLiked, setIsLiked] = useState(false);
   const [added, setAdded] = useState(false);
   const addItem = useCartStore((s) => s.addItem);

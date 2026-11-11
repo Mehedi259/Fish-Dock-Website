@@ -28,7 +28,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 
-export const revalidate = 0; // Fresh market data
+export const revalidate = 30; // Cached ISR with 30s market freshness
 
 export default async function HomePage() {
   const [
@@ -53,7 +53,7 @@ export default async function HomePage() {
   const seaFishProducts = allProducts.filter((p) => p.category_slug === 'sea-fish');
   const freshArrivals = allProducts.filter((p) => p.is_fresh_arrival);
 
-  const whatsappNumber = settings.WHATSAPP_BUSINESS_NUMBER || '+8801712345678';
+  const whatsappNumber = settings.WHATSAPP_BUSINESS_NUMBER || '+31 6 87620061';
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col selection:bg-sky-100 selection:text-[#0f4c81]">

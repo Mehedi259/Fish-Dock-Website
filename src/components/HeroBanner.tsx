@@ -11,7 +11,7 @@ interface HeroBannerProps {
   whatsappNumber?: string;
 }
 
-export default function HeroBanner({ banners = [], whatsappNumber = '+8801712345678' }: HeroBannerProps) {
+export default function HeroBanner({ banners = [], whatsappNumber = '+31 6 87620061' }: HeroBannerProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
 
   const defaultBanners = [

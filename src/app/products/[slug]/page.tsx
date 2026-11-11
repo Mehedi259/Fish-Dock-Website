@@ -12,7 +12,7 @@ interface ProductDetailPageProps {
   params: Promise<{ slug: string }>;
 }
 
-export const revalidate = 0;
+export const revalidate = 30;
 
 export default async function ProductDetailPage({ params }: ProductDetailPageProps) {
   const { slug } = await params;
@@ -25,7 +25,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
     notFound();
   }
 
-  const whatsappNumber = settings.WHATSAPP_BUSINESS_NUMBER || '+8801712345678';
+  const whatsappNumber = settings.WHATSAPP_BUSINESS_NUMBER || '+31 6 87620061';
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col selection:bg-sky-100 selection:text-[#0f4c81]">

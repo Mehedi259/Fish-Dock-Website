@@ -58,7 +58,7 @@ export default function Header({ settings }: HeaderProps) {
     }
   };
 
-  const whatsappNumber = settings?.WHATSAPP_BUSINESS_NUMBER || '+8801712345678';
+  const whatsappNumber = settings?.WHATSAPP_BUSINESS_NUMBER || '+31 6 87620061';
   const cleanPhone = whatsappNumber.replace(/\D/g, '');
 
   return (
