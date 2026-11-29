@@ -102,7 +102,7 @@ export default function CartPage() {
                   >
                     <div className="flex items-center gap-3.5">
                       <div className="relative w-20 h-20 rounded-xl overflow-hidden bg-slate-100 shrink-0 border border-slate-200">
-                        <Image src={img} alt={item.product.name} fill className="object-cover" />
+                        <Image src={img} alt={item.product.name} fill className="object-contain bg-white" />
                       </div>
                       <div>
                         <Link

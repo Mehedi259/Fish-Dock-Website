@@ -352,7 +352,7 @@ export async function getPublicSettings(): Promise<SystemSettings> {
     return res.data;
   } catch (err) {
     return {
-      WHATSAPP_BUSINESS_NUMBER: '+31 6 87620061',
+      WHATSAPP_BUSINESS_NUMBER: '+880 1826-340220',
       STORE_NAME: 'Fish Dock',
       STORE_TAGLINE: 'Fresh River & Sea Fish Direct from Trusted Fishermen to Your Home',
       STORE_PHONE: '+8801712345678',
@@ -515,7 +515,7 @@ export async function submitOrder(payload: CreateOrderPayload): Promise<{ order:
     ].filter(Boolean);
 
     const message_text = messageLines.join('\n');
-    const wa_number = '31687620061';
+    const wa_number = '8801826340220';
     const deep_link = `https://wa.me/${wa_number}?text=${encodeURIComponent(message_text)}`;
 
     const mockOrder: Order = {

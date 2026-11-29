@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import {
@@ -14,7 +14,9 @@ import {
   Info,
   ChevronRight,
   Minus,
-  Plus
+  Plus,
+  ZoomIn,
+  X
 } from 'lucide-react';
 import { Product } from '@/types';
 import { useCartStore } from '@/store/cartStore';
@@ -39,6 +41,20 @@ export default function ProductDetailClient({ product, whatsappNumber }: Product
     : [product.primary_image_url || 'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=800&q=80'];
 
   const [selectedImage, setSelectedImage] = useState(images[0]);
+  const [isZooming, setIsZooming] = useState(false);
+  const [zoomOrigin, setZoomOrigin] = useState({ x: 50, y: 50 });
+  const [lightboxOpen, setLightboxOpen] = useState(false);
+
+  useEffect(() => {
+    if (!lightboxOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setLightboxOpen(false);
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [lightboxOpen]);
   const [quantity, setQuantity] = useState<number>(
     typeof product.min_order_qty === 'string' ? parseFloat(product.min_order_qty) : product.min_order_qty || 1
   );
@@ -92,20 +108,60 @@ export default function ProductDetailClient({ product, whatsappNumber }: Product
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
         {/* Gallery Section */}
         <div className="space-y-4">
-          <div className="relative aspect-4/3 w-full rounded-2xl overflow-hidden bg-slate-100 border border-slate-200">
+          <div
+            className="relative aspect-4/3 w-full rounded-2xl overflow-hidden bg-white border border-slate-200 cursor-zoom-in"
+            onMouseEnter={() => setIsZooming(true)}
+            onMouseLeave={() => setIsZooming(false)}
+            onMouseMove={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              setZoomOrigin({
+                x: ((e.clientX - rect.left) / rect.width) * 100,
+                y: ((e.clientY - rect.top) / rect.height) * 100,
+              });
+            }}
+            onClick={() => setLightboxOpen(true)}
+          >
             <Image
               src={selectedImage}
               alt={product.name}
               fill
               priority
-              className="object-cover"
+              className="object-contain p-3 transition-transform duration-200 ease-out"
+              style={{
+                transform: isZooming ? 'scale(2.2)' : 'scale(1)',
+                transformOrigin: `${zoomOrigin.x}% ${zoomOrigin.y}%`,
+              }}
             />
             {product.freshness_grade && (
-              <span className="absolute top-3 left-3 bg-[#0f4c81]/90 backdrop-blur-xs text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-xs">
+              <span className="absolute top-3 left-3 bg-[#0f4c81]/90 backdrop-blur-xs text-white text-[11px] font-bold px-3 py-1 rounded-full shadow-xs pointer-events-none">
                 {product.freshness_grade}
               </span>
             )}
+            <span className="absolute bottom-3 right-3 flex items-center gap-1 bg-white/90 text-slate-600 text-[11px] font-semibold px-2.5 py-1 rounded-full shadow-xs pointer-events-none">
+              <ZoomIn className="w-3.5 h-3.5" /> Click to enlarge
+            </span>
           </div>
+
+          {/* Fullscreen lightbox */}
+          {lightboxOpen && (
+            <div
+              className="fixed inset-0 z-[100] bg-black/90 flex items-center justify-center p-4"
+              onClick={() => setLightboxOpen(false)}
+              role="dialog"
+              aria-modal="true"
+            >
+              <button
+                onClick={() => setLightboxOpen(false)}
+                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center"
+                aria-label="Close image"
+              >
+                <X className="w-5 h-5" />
+              </button>
+              <div className="relative w-full max-w-5xl h-[80vh] bg-white rounded-2xl" onClick={(e) => e.stopPropagation()}>
+                <Image src={selectedImage} alt={product.name} fill className="object-contain p-4" />
+              </div>
+            </div>
+          )}
 
           {/* Thumbnails */}
           {images.length > 1 && (
@@ -118,7 +174,7 @@ export default function ProductDetailClient({ product, whatsappNumber }: Product
                     selectedImage === imgUrl ? 'border-[#0f4c81] scale-105' : 'border-transparent opacity-70 hover:opacity-100'
                   }`}
                 >
-                  <Image src={imgUrl} alt={`Thumbnail ${idx + 1}`} fill className="object-cover" />
+                  <Image src={imgUrl} alt={`Thumbnail ${idx + 1}`} fill className="object-contain bg-white" />
                 </button>
               ))}
             </div>

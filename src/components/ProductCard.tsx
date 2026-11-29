@@ -12,7 +12,7 @@ interface ProductCardProps {
   whatsappNumber?: string;
 }
 
-export default function ProductCard({ product, whatsappNumber = '+31 6 87620061' }: ProductCardProps) {
+export default function ProductCard({ product, whatsappNumber = '+880 1826-340220' }: ProductCardProps) {
   const [isLiked, setIsLiked] = useState(false);
   const [added, setAdded] = useState(false);
   const addItem = useCartStore((s) => s.addItem);
@@ -47,13 +47,13 @@ export default function ProductCard({ product, whatsappNumber = '+31 6 87620061'
     <div className="group bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-xs hover:shadow-md hover:border-sky-200 transition-all duration-300 flex flex-col justify-between">
       <Link href={`/products/${product.slug}`} className="block relative">
         {/* Product Image on Crushed Ice */}
-        <div className="relative aspect-4/3 w-full bg-gradient-to-b from-sky-50 to-slate-100 overflow-hidden">
+        <div className="relative aspect-4/3 w-full bg-white overflow-hidden">
           <Image
             src={imageUrl}
             alt={product.name}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-cover group-hover:scale-105 transition-transform duration-500"
+            className="object-contain p-2 group-hover:scale-105 transition-transform duration-500"
           />
 
           {/* Ice / Freshness gradient overlay */}

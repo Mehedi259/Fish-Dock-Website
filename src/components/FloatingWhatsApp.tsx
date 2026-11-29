@@ -10,7 +10,7 @@ interface FloatingWhatsAppProps {
 }
 
 export default function FloatingWhatsApp({ whatsappNumber, settings }: FloatingWhatsAppProps) {
-  const number = whatsappNumber || settings?.WHATSAPP_BUSINESS_NUMBER || '+31 6 87620061';
+  const number = whatsappNumber || settings?.WHATSAPP_BUSINESS_NUMBER || '+880 1826-340220';
   const cleanPhone = number.replace(/\D/g, '');
   const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent('Hello Fish Dock! I want to check today\'s fresh fish availability and market rates.')}`;
 

@@ -25,7 +25,7 @@ export default async function ProductDetailPage({ params }: ProductDetailPagePro
     notFound();
   }
 
-  const whatsappNumber = settings.WHATSAPP_BUSINESS_NUMBER || '+31 6 87620061';
+  const whatsappNumber = settings.WHATSAPP_BUSINESS_NUMBER || '+880 1826-340220';
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col selection:bg-sky-100 selection:text-[#0f4c81]">
