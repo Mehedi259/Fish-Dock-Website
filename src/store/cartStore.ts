@@ -1,11 +1,15 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Product, CartItem } from '@/types';
+import { CUTTING_OPTIONS } from '@/lib/constants';
 
 interface CartState {
   items: CartItem[];
+  wishlistIds: string[];
   deliveryArea: string;
   setDeliveryArea: (area: string) => void;
+  toggleWishlist: (productId: string) => void;
+  isWishlisted: (productId: string) => boolean;
   addItem: (product: Product, quantity?: number, cuttingInstruction?: string) => void;
   removeItem: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
@@ -19,10 +23,25 @@ export const useCartStore = create<CartState>()(
   persist(
     (set, get) => ({
       items: [],
+      wishlistIds: [],
       deliveryArea: 'Mirpur, Dhaka',
       setDeliveryArea: (area: string) => set({ deliveryArea: area }),
 
-      addItem: (product: Product, quantity = 1, cuttingInstruction = 'Whole Fish (Gutted & Cleaned)') => {
+      toggleWishlist: (productId: string) => {
+        const current = get().wishlistIds || [];
+        const exists = current.includes(productId);
+        set({
+          wishlistIds: exists
+            ? current.filter((id) => id !== productId)
+            : [...current, productId],
+        });
+      },
+
+      isWishlisted: (productId: string) => {
+        return (get().wishlistIds || []).includes(productId);
+      },
+
+      addItem: (product: Product, quantity = 1, cuttingInstruction = CUTTING_OPTIONS[0]) => {
         const { items } = get();
         const existingIndex = items.findIndex((i) => i.product.id === product.id);
         const price = typeof product.base_price === 'string' ? parseFloat(product.base_price) : product.base_price;
@@ -90,7 +109,7 @@ export const useCartStore = create<CartState>()(
       },
 
       getTotalCount: () => {
-        return get().items.reduce((count, item) => count + 1, 0);
+        return get().items.reduce((count) => count + 1, 0);
       },
     }),
     {
@@ -98,4 +117,3 @@ export const useCartStore = create<CartState>()(
     }
   )
 );
-

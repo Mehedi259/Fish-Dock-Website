@@ -1,82 +1,123 @@
 'use client';
 
-import React from 'react';
-import Link from 'next/link';
-import { Waves, Fish, Sparkles, Crown, CircleDot, Shell } from 'lucide-react';
+import React, { useState, useTransition } from 'react';
+import { useRouter } from 'next/navigation';
+import { Waves, Fish, Sparkles, Crown, CircleDot, Shell, Loader2 } from 'lucide-react';
 import { Category } from '@/types';
+import { localizeCategoryName, useTranslation } from '@/lib/i18n';
 
 interface CategorySliderProps {
   categories: Category[];
   activeSlug?: string;
   onSelectCategory?: (slug: string) => void;
+  pendingSlug?: string | null;
+  isPending?: boolean;
 }
 
 export default function CategorySlider({
   categories,
   activeSlug = '',
   onSelectCategory,
+  pendingSlug: externalPendingSlug,
+  isPending: externalIsPending,
 }: CategorySliderProps) {
-  const getIcon = (iconName: string) => {
+  const router = useRouter();
+  const { lang, t } = useTranslation();
+  const [internalPending, startTransition] = useTransition();
+  const [internalPendingSlug, setInternalPendingSlug] = useState<string | null>(null);
+
+  const isLoading = externalIsPending ?? internalPending;
+  const activePendingSlug = externalPendingSlug !== undefined ? externalPendingSlug : internalPendingSlug;
+
+  const handleSelect = (slug: string) => {
+    if (onSelectCategory) {
+      onSelectCategory(slug);
+      return;
+    }
+    setInternalPendingSlug(slug);
+    startTransition(() => {
+      router.push(slug ? `/products?category=${encodeURIComponent(slug)}` : '/products');
+    });
+  };
+
+  const getIcon = (iconName: string, isActive: boolean, showSpinner: boolean) => {
+    if (showSpinner) {
+      return <Loader2 className={`w-4 h-4 animate-spin ${isActive ? 'text-white' : 'text-[#0B3954]'}`} />;
+    }
+    const baseClass = isActive ? 'w-4 h-4 text-white' : 'w-4 h-4';
     switch (iconName) {
       case 'waves':
-        return <Waves className="w-5 h-5 text-sky-600" />;
+        return <Waves className={`${baseClass} ${isActive ? '' : 'text-[#0B3954]'}`} />;
       case 'fish':
-        return <Fish className="w-5 h-5 text-indigo-600" />;
+        return <Fish className={`${baseClass} ${isActive ? '' : 'text-[#0284C7]'}`} />;
       case 'shrimp':
-        return <Shell className="w-5 h-5 text-orange-500" />;
+        return <Shell className={`${baseClass} ${isActive ? '' : 'text-[#E85D4A]'}`} />;
       case 'crab':
-        return <CircleDot className="w-5 h-5 text-rose-500" />;
+        return <CircleDot className={`${baseClass} ${isActive ? '' : 'text-amber-600'}`} />;
       case 'sparkles':
-        return <Sparkles className="w-5 h-5 text-amber-500" />;
+        return <Sparkles className={`${baseClass} ${isActive ? '' : 'text-[#0D9488]'}`} />;
       case 'crown':
-        return <Crown className="w-5 h-5 text-purple-600" />;
+        return <Crown className={`${baseClass} ${isActive ? '' : 'text-amber-500'}`} />;
       default:
-        return <Fish className="w-5 h-5 text-sky-600" />;
+        return <Fish className={`${baseClass} ${isActive ? '' : 'text-[#0B3954]'}`} />;
     }
   };
 
+  const isAllLoading = isLoading && activePendingSlug === '';
+  const isAllActive = isAllLoading || (!activeSlug && !(isLoading && activePendingSlug !== null));
+
   return (
-    <div className="w-full overflow-x-auto no-scrollbar py-2">
-      <div className="flex items-center gap-2.5 min-w-max px-1">
-        {/* 'All Fish' Pill matching reference */}
+    <div className="w-full overflow-x-auto no-scrollbar py-1.5">
+      <div className="flex items-center gap-2.5 min-w-max px-0.5">
+        {/* All Fish Pill */}
         <button
-          onClick={() => onSelectCategory ? onSelectCategory('') : null}
-          className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-bold transition-all border ${
-            !activeSlug
-              ? 'bg-sky-100/90 text-[#0f4c81] border-sky-300 shadow-xs'
-              : 'bg-white text-slate-600 hover:bg-slate-50 border-slate-200'
-          }`}
+          type="button"
+          onClick={() => handleSelect('')}
+          className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all border cursor-pointer ${
+            isAllActive
+              ? 'bg-[#0B3954] text-white border-[#0B3954] shadow-sm'
+              : 'bg-white text-[#0A2540] hover:bg-[#EBF4FA] border-[#DCE8F2]'
+          } ${isAllLoading ? 'ring-2 ring-[#0B3954]/30' : ''}`}
         >
-          <div className="w-7 h-7 rounded-xl bg-sky-50 flex items-center justify-center">
-            <Fish className="w-4 h-4 text-[#0f4c81]" />
+          <div
+            className={`w-7 h-7 rounded-xl flex items-center justify-center ${
+              isAllActive ? 'bg-white/15' : 'bg-[#EBF4FA]'
+            }`}
+          >
+            {isAllLoading ? (
+              <Loader2 className="w-4 h-4 animate-spin text-white" />
+            ) : (
+              <Fish className={`w-4 h-4 ${isAllActive ? 'text-white' : 'text-[#0B3954]'}`} />
+            )}
           </div>
-          <span>All Fish</span>
+          <span>{t.allFish}</span>
         </button>
 
-        {/* Dynamic Categories */}
+        {/* Dynamic Categories (strictly single language — zero EN/BN mixing) */}
         {categories.map((cat) => {
-          const isActive = activeSlug === cat.slug;
+          const isThisLoading = isLoading && activePendingSlug === cat.slug;
+          const isActive = isThisLoading || (!isLoading && activeSlug === cat.slug);
+          const label = localizeCategoryName(cat, lang);
+
           return (
             <button
               key={cat.id}
-              onClick={() => onSelectCategory ? onSelectCategory(cat.slug) : null}
-              className={`flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-bold transition-all border ${
+              type="button"
+              onClick={() => handleSelect(cat.slug)}
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold transition-all border cursor-pointer ${
                 isActive
-                  ? 'bg-sky-100/90 text-[#0f4c81] border-sky-300 shadow-xs'
-                  : 'bg-white text-slate-600 hover:bg-slate-50 border-slate-200'
-              }`}
+                  ? 'bg-[#0B3954] text-white border-[#0B3954] shadow-sm'
+                  : 'bg-white text-[#0A2540] hover:bg-[#EBF4FA] border-[#DCE8F2]'
+              } ${isThisLoading ? 'ring-2 ring-[#0B3954]/30' : ''}`}
             >
-              <div className="w-7 h-7 rounded-xl bg-slate-50 flex items-center justify-center">
-                {getIcon(cat.icon_name)}
+              <div
+                className={`w-7 h-7 rounded-xl flex items-center justify-center ${
+                  isActive ? 'bg-white/15' : 'bg-[#F6F9FC]'
+                }`}
+              >
+                {getIcon(cat.icon_name, isActive, isThisLoading)}
               </div>
-              <div className="text-left">
-                <span className="block">{cat.name}</span>
-                {cat.bangla_name && (
-                  <span className="text-[10px] text-slate-400 font-normal hidden sm:inline">
-                    {cat.bangla_name}
-                  </span>
-                )}
-              </div>
+              <span className="whitespace-nowrap">{label}</span>
             </button>
           );
         })}
@@ -84,4 +125,3 @@ export default function CategorySlider({
     </div>
   );
 }
-

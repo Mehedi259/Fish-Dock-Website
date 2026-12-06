@@ -1,11 +1,21 @@
 'use client';
 
 import React, { useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { Heart, Plus, Check, MessageCircle, AlertCircle } from 'lucide-react';
 import { Product } from '@/types';
 import { useCartStore } from '@/store/cartStore';
+import { FALLBACK_FISH_IMAGE } from '@/lib/constants';
+import ShimmerImage from '@/components/ShimmerImage';
+import {
+  formatPrice,
+  localizeOrigin,
+  localizeProductName,
+  localizeUnit,
+  localizeWeightRange,
+  useTranslation,
+} from '@/lib/i18n';
+import { useIsMounted } from '@/lib/useIsMounted';
 
 interface ProductCardProps {
   product: Product;
@@ -13,9 +23,15 @@ interface ProductCardProps {
 }
 
 export default function ProductCard({ product, whatsappNumber = '+880 1826-340220' }: ProductCardProps) {
-  const [isLiked, setIsLiked] = useState(false);
+  const { lang, t } = useTranslation();
+  const mounted = useIsMounted();
   const [added, setAdded] = useState(false);
+
   const addItem = useCartStore((s) => s.addItem);
+  const wishlistIds = useCartStore((s) => s.wishlistIds);
+  const toggleWishlist = useCartStore((s) => s.toggleWishlist);
+
+  const isLiked = mounted ? (wishlistIds || []).includes(product.id) : false;
 
   const priceNum = typeof product.base_price === 'string'
     ? parseFloat(product.base_price)
@@ -33,120 +49,122 @@ export default function ProductCard({ product, whatsappNumber = '+880 1826-34022
     e.preventDefault();
     e.stopPropagation();
     const cleanPhone = whatsappNumber.replace(/\D/g, '');
-    const text = encodeURIComponent(
-      `Hello Fish Dock! I am interested in ordering:\n🐟 *${product.name}* (${product.bangla_name || ''})\nListed Price: ৳${priceNum?.toLocaleString()}/${product.unit}\nPlease confirm today's morning catch availability and exact piece size.`
-    );
-    window.open(`https://wa.me/${cleanPhone}?text=${text}`, '_blank');
+    const msg =
+      lang === 'bn'
+        ? `হ্যালো ফিশ ডক! আমি নিচের মাছটি অর্ডার করতে আগ্রহী:\n🐟 *${product.bangla_name || product.name}*\nতালিকাভুক্ত দর: ৳${priceNum?.toLocaleString()}/${product.unit}\nঅনুগ্রহ করে আজকের সকালের প্রাপ্যতা ও সঠিক সাইজ নিশ্চিত করুন।`
+        : `Hello Fish Dock! I am interested in ordering:\n🐟 *${product.name}*\nListed Price: ৳${priceNum?.toLocaleString()}/${product.unit}\nPlease confirm today's morning catch availability and exact piece size.`;
+    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
   };
 
-  const imageUrl = product.primary_image_url ||
+  const imageUrl =
+    product.primary_image_url ||
     (product.images && product.images.length > 0 ? product.images[0].image_url : null) ||
-    'https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=600&q=80';
+    FALLBACK_FISH_IMAGE;
+
+  const displayName = localizeProductName(product, lang);
 
   return (
-    <div className="group bg-white rounded-2xl overflow-hidden border border-slate-100 shadow-xs hover:shadow-md hover:border-sky-200 transition-all duration-300 flex flex-col justify-between">
+    <div className="group bg-white rounded-2xl overflow-hidden border border-[#DCE8F2] shadow-[0_2px_12px_-4px_rgba(11,57,84,0.06)] hover:shadow-[0_10px_24px_-8px_rgba(11,57,84,0.14)] hover:border-[#B5CFE3] transition-all duration-300 flex flex-col justify-between">
       <Link href={`/products/${product.slug}`} className="block relative">
-        {/* Product Image on Crushed Ice */}
-        <div className="relative aspect-4/3 w-full bg-white overflow-hidden">
-          <Image
+        {/* Product Image with Shimmer Loader */}
+        <div className="relative aspect-4/3 w-full bg-[#F9FBFD] overflow-hidden">
+          <ShimmerImage
             src={imageUrl}
-            alt={product.name}
+            alt={displayName}
             fill
             sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-            className="object-contain p-2 group-hover:scale-105 transition-transform duration-500"
+            className="object-contain p-2.5 group-hover:scale-105 transition-transform duration-500"
           />
 
-          {/* Ice / Freshness gradient overlay */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity"></div>
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0B3954]/10 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none"></div>
 
-          {/* Favorite Heart Button (matches reference screenshot) */}
+          {/* Persistent Wishlist Heart Button */}
           <button
+            type="button"
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              setIsLiked(!isLiked);
+              toggleWishlist(product.id);
             }}
-            className="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 backdrop-blur-xs flex items-center justify-center text-slate-500 hover:text-[#ff6f59] shadow-xs transition-colors"
-            aria-label="Save to Wishlist"
+            className="absolute top-2.5 right-2.5 z-20 w-8 h-8 rounded-full bg-white/95 backdrop-blur-xs border border-[#DCE8F2] flex items-center justify-center text-slate-400 hover:text-[#E85D4A] shadow-xs transition-colors cursor-pointer"
+            aria-label={isLiked ? t.removeFromWishlist : t.saveToWishlist}
+            title={isLiked ? t.removeFromWishlist : t.saveToWishlist}
           >
-            <Heart className={`w-4 h-4 ${isLiked ? 'fill-[#ff6f59] text-[#ff6f59]' : ''}`} />
+            <Heart className={`w-4 h-4 ${isLiked ? 'fill-[#E85D4A] text-[#E85D4A]' : ''}`} />
           </button>
 
           {/* Badges */}
-          <div className="absolute bottom-2 left-2 flex flex-wrap gap-1">
+          <div className="absolute bottom-2 left-2 z-20 flex flex-wrap gap-1">
             {product.is_fresh_arrival && (
-              <span className="bg-emerald-600/90 text-white text-[10px] font-bold px-2 py-0.5 rounded-full backdrop-blur-xs shadow-xs">
-                Fresh Catch
+              <span className="bg-[#059669]/95 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-xs">
+                {t.freshCatch}
               </span>
             )}
             {product.origin && (
-              <span className="bg-sky-900/80 text-sky-100 text-[9px] font-medium px-1.5 py-0.5 rounded-md backdrop-blur-xs hidden sm:inline">
-                {product.origin}
+              <span className="bg-[#0B3954]/85 text-sky-100 text-[9px] font-medium px-2 py-0.5 rounded-md hidden sm:inline">
+                {localizeOrigin(product.origin, lang)}
               </span>
             )}
           </div>
         </div>
 
-        {/* Content Section */}
+        {/* Content Section (strictly single language) */}
         <div className="p-3 sm:p-4">
-          {/* Fish Name */}
-          <h3 className="font-bold text-sm sm:text-base text-slate-900 group-hover:text-[#0f4c81] transition-colors line-clamp-1">
-            {product.name}
+          <h3 className="font-bold text-sm sm:text-base text-[#0A2540] group-hover:text-[#0B3954] transition-colors line-clamp-1">
+            {displayName}
           </h3>
 
-          {product.bangla_name && (
-            <p className="text-xs text-slate-500 font-medium line-clamp-1">
-              {product.bangla_name}
-            </p>
-          )}
-
-          {/* Standard Weight Spec (e.g. ≈ 800g – 1kg per piece) */}
-          <p className="text-[11px] sm:text-xs text-slate-500 mt-1 font-normal flex items-center gap-1">
-            <span>{product.standard_weight_range || `Sold per ${product.unit}`}</span>
+          <p className="text-[11px] sm:text-xs text-slate-500 mt-1 font-normal line-clamp-1">
+            {localizeWeightRange(product.standard_weight_range, product.unit, lang)}
           </p>
 
-          {/* Indicative Notice Label */}
-          <div className="mt-1 flex items-center gap-1 text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded-md w-fit">
-            <AlertCircle className="w-2.5 h-2.5 shrink-0" />
-            <span className="truncate max-w-[170px]">{product.price_notice_label || 'Indicative Price'}</span>
+          <div className="mt-2 flex items-center gap-1 text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200/60 px-2 py-0.5 rounded-md w-fit">
+            <AlertCircle className="w-2.5 h-2.5 shrink-0 text-amber-600" />
+            <span className="truncate max-w-[170px]">
+              {lang === 'bn' ? t.indicativePrice : product.price_notice_label || t.indicativePrice}
+            </span>
           </div>
         </div>
       </Link>
 
       {/* Pricing and Action Buttons */}
-      <div className="px-3 sm:px-4 pb-3 sm:pb-4 pt-1 flex items-center justify-between border-t border-slate-50">
+      <div className="px-3 sm:px-4 pb-3 sm:pb-4 pt-2 flex items-center justify-between border-t border-slate-100">
         <div>
           <div className="flex items-baseline gap-1">
-            <span className="text-base sm:text-lg font-extrabold text-[#0f4c81]">
-              ৳ {priceNum ? priceNum.toLocaleString() : 'N/A'}
+            <span className="text-base sm:text-lg font-extrabold text-[#0B3954]">
+              ৳ {priceNum ? formatPrice(priceNum, lang) : 'N/A'}
             </span>
             <span className="text-xs text-slate-500 font-medium">
-              / {product.unit}
+              / {localizeUnit(product.unit, lang)}
             </span>
           </div>
           <span className="text-[9px] text-slate-400 block -mt-0.5">
-            Subject to daily catch
+            {t.subjectToDailyCatch}
           </span>
         </div>
 
         <div className="flex items-center gap-1.5">
           {/* Quick WhatsApp Inquire Button */}
           <button
+            type="button"
             onClick={handleQuickWhatsApp}
-            title="Inquire directly on WhatsApp"
-            className="w-8 h-8 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-600 flex items-center justify-center transition-colors"
+            title={t.inquireWhatsapp}
+            aria-label={t.inquireWhatsapp}
+            className="w-8 h-8 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 text-[#059669] flex items-center justify-center transition-colors cursor-pointer"
           >
             <MessageCircle className="w-4 h-4" />
           </button>
 
-          {/* Plus Add to Cart Button (matches reference screenshot) */}
+          {/* Add to Cart Button */}
           <button
+            type="button"
             onClick={handleAddToCart}
-            title="Add to Cart"
-            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all ${
+            title={added ? t.addedToCart : t.addToCart}
+            aria-label={added ? t.addedToCart : t.addToCart}
+            className={`w-9 h-9 rounded-full flex items-center justify-center transition-all cursor-pointer ${
               added
-                ? 'bg-emerald-600 text-white scale-105'
-                : 'bg-[#0f4c81] hover:bg-[#0b3c65] text-white active:scale-95 shadow-xs'
+                ? 'bg-[#059669] text-white scale-105'
+                : 'bg-[#0B3954] hover:bg-[#082D42] text-white active:scale-95 shadow-xs'
             }`}
           >
             {added ? <Check className="w-4 h-4" /> : <Plus className="w-5 h-5 stroke-[2.5]" />}
@@ -156,4 +174,3 @@ export default function ProductCard({ product, whatsappNumber = '+880 1826-34022
     </div>
   );
 }
-

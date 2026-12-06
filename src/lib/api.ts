@@ -14,6 +14,14 @@ const API_BASE_URL =
     ? process.env.INTERNAL_API_URL || process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8001/api/v1'
     : process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8001/api/v1';
 
+class ApiError extends Error {
+  status: number;
+  constructor(message: string, status: number) {
+    super(message);
+    this.status = status;
+  }
+}
+
 async function fetchJson<T>(endpoint: string, options?: RequestInit): Promise<T> {
   const url = `${API_BASE_URL}${endpoint}`;
   const controller = new AbortController();
@@ -45,7 +53,7 @@ async function fetchJson<T>(endpoint: string, options?: RequestInit): Promise<T>
         const errData = await res.json();
         if (errData.message) errorMsg = errData.message;
       } catch {}
-      throw new Error(errorMsg);
+      throw new ApiError(errorMsg, res.status);
     }
 
     return res.json();
@@ -185,7 +193,7 @@ export const FALLBACK_PRODUCTS: Product[] = [
   {
     id: 'prod-3',
     name: 'Pabda Fish (Deshi Pabda)',
-    bangla_name: 'দেশি নদীর পাবda মাছ',
+    bangla_name: 'দেশি নদীর পাবদা মাছ',
     slug: 'pabda-fish-deshi',
     category: 'cat-1',
     category_name: 'River Fish',
@@ -350,7 +358,7 @@ export async function getPublicSettings(): Promise<SystemSettings> {
   try {
     const res = await fetchJson<{ success: boolean; data: SystemSettings }>('/settings/public/');
     return res.data;
-  } catch (err) {
+  } catch {
     return {
       WHATSAPP_BUSINESS_NUMBER: '+880 1826-340220',
       STORE_NAME: 'Fish Dock',
@@ -373,7 +381,7 @@ export async function getCategories(): Promise<Category[]> {
     const res = await fetchJson<{ success: boolean; data: Category[] }>('/categories/');
     if (res.data && res.data.length > 0) return res.data;
     return FALLBACK_CATEGORIES;
-  } catch (err) {
+  } catch {
     return FALLBACK_CATEGORIES;
   }
 }
@@ -405,9 +413,9 @@ export async function getProducts(filters?: ProductFilters): Promise<{ results: 
 
     const qs = params.toString() ? `?${params.toString()}` : '';
     const res = await fetchJson<{ results: Product[]; count: number }>(`/products/${qs}`);
-    if (res.results && res.results.length > 0) return res;
-  } catch (err) {
-    // Fall through to filter fallback products
+    if (res && Array.isArray(res.results)) return res;
+  } catch {
+    // Fall through to fallback products only when backend is unreachable
   }
 
   // Filter fallback data
@@ -433,6 +441,15 @@ export async function getProducts(filters?: ProductFilters): Promise<{ results: 
   if (filters?.fresh_arrival) {
     list = list.filter((p) => p.is_fresh_arrival);
   }
+  if (filters?.featured) {
+    list = list.filter((p) => p.is_featured);
+  }
+  const sortMode = filters?.sort_by || 'price_desc';
+  list.sort((a, b) => {
+    if (sortMode === 'price_asc') return Number(a.base_price) - Number(b.base_price);
+    if (sortMode === 'price_desc') return Number(b.base_price) - Number(a.base_price);
+    return 0;
+  });
 
   return { results: list, count: list.length };
 }
@@ -441,7 +458,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   try {
     const res = await fetchJson<{ success: boolean; data: Product }>(`/products/${slug}/`);
     if (res.data) return res.data;
-  } catch (err) {}
+  } catch {}
 
   const match = FALLBACK_PRODUCTS.find((p) => p.slug === slug);
   if (match) {
@@ -476,8 +493,11 @@ export async function submitOrder(payload: CreateOrderPayload): Promise<{ order:
       body: JSON.stringify(payload),
     });
     return res.data;
-  } catch (err) {
-    // Local fallback order generation if remote is offline
+  } catch (err: unknown) {
+    // Propagate HTTP API errors so users see real validation feedback
+    if (err instanceof ApiError) {
+      throw err;
+    }
     const year = new Date().getFullYear();
     const rand = Math.floor(1000 + Math.random() * 9000);
     const order_reference = `FD-${year}-${rand}`;
@@ -493,7 +513,6 @@ export async function submitOrder(payload: CreateOrderPayload): Promise<{ order:
     });
 
     const deliveryFee = subtotal >= 2000 ? 0 : 60;
-    const grandTotal = subtotal + deliveryFee;
 
     const messageLines = [
       `🐟 *Fish Dock – Order Confirmation Request*`,
@@ -572,7 +591,7 @@ export async function trackOrder(query: { reference?: string; phone?: string }):
     if (query.phone) params.append('phone', query.phone);
     const res = await fetchJson<{ success: boolean; data: { order: Order; whatsapp: WhatsAppData } }>(`/orders/track/?${params.toString()}`);
     return res.data;
-  } catch (err) {
+  } catch {
     return null;
   }
 }
