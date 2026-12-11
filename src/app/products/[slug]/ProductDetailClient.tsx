@@ -157,16 +157,22 @@ export default function ProductDetailClient({ product, whatsappNumber }: Product
         <div className="space-y-4">
           <div
             className="relative aspect-4/3 w-full rounded-2xl overflow-hidden bg-[#F9FBFD] border border-[#DCE8F2] cursor-zoom-in"
-            onMouseEnter={() => setIsZooming(true)}
-            onMouseLeave={() => setIsZooming(false)}
-            onMouseMove={(e) => {
+            // Hover-zoom only for a real mouse: on touch screens a tap would start the zoom
+            // and never end it (no "leave" event), leaving the image stuck zoomed in.
+            onPointerEnter={(e) => e.pointerType === 'mouse' && setIsZooming(true)}
+            onPointerLeave={() => setIsZooming(false)}
+            onPointerMove={(e) => {
+              if (e.pointerType !== 'mouse') return;
               const rect = e.currentTarget.getBoundingClientRect();
               setZoomOrigin({
                 x: ((e.clientX - rect.left) / rect.width) * 100,
                 y: ((e.clientY - rect.top) / rect.height) * 100,
               });
             }}
-            onClick={() => setLightboxOpen(true)}
+            onClick={() => {
+              setIsZooming(false);
+              setLightboxOpen(true);
+            }}
           >
             <ShimmerImage
               src={selectedImage}

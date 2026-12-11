@@ -118,9 +118,9 @@ export default function ProductCard({ product, whatsappNumber = '+880 1826-34022
             {localizeWeightRange(product.standard_weight_range, product.unit, lang)}
           </p>
 
-          <div className="mt-2 flex items-center gap-1 text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200/60 px-2 py-0.5 rounded-md w-fit">
+          <div className="mt-2 flex items-center gap-1 text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200/60 px-2 py-0.5 rounded-md w-fit max-w-full">
             <AlertCircle className="w-2.5 h-2.5 shrink-0 text-amber-600" />
-            <span className="truncate max-w-[170px]">
+            <span className="truncate min-w-0">
               {lang === 'bn' ? t.indicativePrice : product.price_notice_label || t.indicativePrice}
             </span>
           </div>
@@ -128,29 +128,29 @@ export default function ProductCard({ product, whatsappNumber = '+880 1826-34022
       </Link>
 
       {/* Pricing and Action Buttons */}
-      <div className="px-3 sm:px-4 pb-3 sm:pb-4 pt-2 flex items-center justify-between border-t border-slate-100">
-        <div>
-          <div className="flex items-baseline gap-1">
-            <span className="text-base sm:text-lg font-extrabold text-[#0B3954]">
+      <div className="px-3 sm:px-4 pb-3 sm:pb-4 pt-2 flex items-center justify-between gap-2 border-t border-slate-100">
+        <div className="min-w-0">
+          <div className="flex items-baseline gap-1 whitespace-nowrap">
+            <span className="text-[15px] sm:text-lg font-extrabold text-[#0B3954]">
               ৳ {priceNum ? formatPrice(priceNum, lang) : 'N/A'}
             </span>
-            <span className="text-xs text-slate-500 font-medium">
+            <span className="text-[11px] sm:text-xs text-slate-500 font-medium">
               / {localizeUnit(product.unit, lang)}
             </span>
           </div>
-          <span className="text-[9px] text-slate-400 block -mt-0.5">
+          <span className="text-[9px] text-slate-400 block -mt-0.5 truncate">
             {t.subjectToDailyCatch}
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5">
-          {/* Quick WhatsApp Inquire Button */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          {/* Quick WhatsApp Inquire Button (hidden on small phones where the card is too narrow) */}
           <button
             type="button"
             onClick={handleQuickWhatsApp}
             title={t.inquireWhatsapp}
             aria-label={t.inquireWhatsapp}
-            className="w-8 h-8 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 text-[#059669] flex items-center justify-center transition-colors cursor-pointer"
+            className="hidden sm:flex w-8 h-8 rounded-full bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/70 text-[#059669] items-center justify-center transition-colors cursor-pointer"
           >
             <MessageCircle className="w-4 h-4" />
           </button>

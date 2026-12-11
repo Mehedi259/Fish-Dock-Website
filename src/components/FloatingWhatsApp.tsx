@@ -8,9 +8,11 @@ import { useTranslation } from '@/lib/i18n';
 interface FloatingWhatsAppProps {
   whatsappNumber?: string;
   settings?: SystemSettings;
+  /** Hide on phones for pages that already show their own WhatsApp/total buttons near the bottom-right. */
+  hideOnMobile?: boolean;
 }
 
-export default function FloatingWhatsApp({ whatsappNumber, settings }: FloatingWhatsAppProps) {
+export default function FloatingWhatsApp({ whatsappNumber, settings, hideOnMobile = false }: FloatingWhatsAppProps) {
   const { lang, t } = useTranslation();
   const number = whatsappNumber || settings?.WHATSAPP_BUSINESS_NUMBER || '+880 1826-340220';
   const cleanPhone = number.replace(/\D/g, '');
@@ -21,7 +23,9 @@ export default function FloatingWhatsApp({ whatsappNumber, settings }: FloatingW
   const url = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`;
 
   return (
-    <div className="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-40 group">
+    <div
+      className={`fixed bottom-20 md:bottom-6 right-3 sm:right-6 z-40 group ${hideOnMobile ? 'hidden md:block' : ''}`}
+    >
       <a
         href={url}
         target="_blank"

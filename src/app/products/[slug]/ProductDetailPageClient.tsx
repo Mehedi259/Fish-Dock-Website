@@ -48,7 +48,7 @@ export default function ProductDetailPageClient({
         )}
       </main>
 
-      <FloatingWhatsApp whatsappNumber={whatsappNumber} settings={settings} />
+      <FloatingWhatsApp whatsappNumber={whatsappNumber} settings={settings} hideOnMobile />
       <MobileBottomNav />
       <Footer settings={settings} />
     </div>

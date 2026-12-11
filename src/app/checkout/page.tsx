@@ -83,11 +83,13 @@ export default function CheckoutPage() {
 
     if (items.length === 0) {
       setSubmitError(t.emptyCartSubmitError);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
     if (!form.customer_name.trim() || !form.customer_phone.trim() || !form.delivery_address.trim()) {
       setSubmitError(t.incompleteFormError);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
 
@@ -121,9 +123,12 @@ export default function CheckoutPage() {
       setConfirmedOrder(result.order);
       setWhatsAppData(result.whatsapp);
       clearCart();
+      // On phones the user is scrolled down at the submit button; bring the confirmation into view.
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : t.submitFailedError;
       setSubmitError(msg || t.submitFailedError);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     } finally {
       setIsSubmitting(false);
     }
@@ -500,7 +505,7 @@ export default function CheckoutPage() {
         )}
       </main>
 
-      <FloatingWhatsApp settings={settings || undefined} />
+      <FloatingWhatsApp settings={settings || undefined} hideOnMobile />
       <MobileBottomNav />
       <Footer settings={settings || undefined} />
     </div>

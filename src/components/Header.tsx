@@ -96,10 +96,10 @@ export default function Header({ settings }: HeaderProps) {
 
       {/* Main Header Container */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-2.5">
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex items-center justify-between gap-2 sm:gap-3">
           {/* Logo & Brand Identity */}
-          <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-            <div className="relative w-10 h-10 rounded-xl overflow-hidden shadow-xs border border-[#DCE8F2] group-hover:scale-105 transition-transform bg-white">
+          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 min-w-0 group">
+            <div className="relative w-9 h-9 sm:w-10 sm:h-10 shrink-0 rounded-xl overflow-hidden shadow-xs border border-[#DCE8F2] group-hover:scale-105 transition-transform bg-white">
               <Image
                 src="/logo.jpg"
                 alt="Fish Dock Logo"
@@ -108,12 +108,12 @@ export default function Header({ settings }: HeaderProps) {
                 priority
               />
             </div>
-            <div className="flex flex-col">
-              <span className="text-lg sm:text-xl font-extrabold tracking-tight text-[#0B3954] flex items-center gap-1">
+            <div className="flex flex-col min-w-0">
+              <span className="text-base sm:text-xl font-extrabold tracking-tight text-[#0B3954] flex items-center gap-1 whitespace-nowrap">
                 {t.brandName}
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#E85D4A]"></span>
+                <span className="inline-block w-1.5 h-1.5 shrink-0 rounded-full bg-[#E85D4A]"></span>
               </span>
-              <span className="text-[10px] font-semibold text-[#0D9488] tracking-wider uppercase -mt-1">
+              <span className="text-[9px] sm:text-[10px] font-semibold text-[#0D9488] tracking-wide sm:tracking-wider uppercase -mt-1 truncate">
                 {t.brandSubtitle}
               </span>
             </div>
@@ -161,7 +161,7 @@ export default function Header({ settings }: HeaderProps) {
           </form>
 
           {/* Right Action Controls */}
-          <div className="flex items-center gap-2 sm:gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
             {/* Bilingual Language Switcher (EN / বাংলা) */}
             <div
               className="flex items-center p-0.5 rounded-full bg-[#EBF4FA] border border-[#CFE1F0]"
@@ -236,7 +236,7 @@ export default function Header({ settings }: HeaderProps) {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="p-2 md:hidden text-[#0B3954] hover:bg-[#EBF4FA] rounded-lg transition-colors cursor-pointer"
+              className="p-1.5 sm:p-2 md:hidden text-[#0B3954] hover:bg-[#EBF4FA] rounded-lg transition-colors cursor-pointer"
               aria-label="Toggle Navigation"
             >
               {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}

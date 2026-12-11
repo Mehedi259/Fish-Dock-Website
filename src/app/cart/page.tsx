@@ -298,7 +298,7 @@ export default function CartPage() {
         )}
       </main>
 
-      <FloatingWhatsApp settings={settings || undefined} />
+      <FloatingWhatsApp settings={settings || undefined} hideOnMobile />
       <MobileBottomNav />
       <Footer settings={settings || undefined} />
     </div>
