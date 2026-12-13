@@ -24,6 +24,7 @@ import { CUTTING_OPTIONS, FALLBACK_FISH_IMAGE } from '@/lib/constants';
 import {
   formatDigits,
   formatPrice,
+  formatProductPriceDisplay,
   localizeCategoryBySlug,
   localizeCuttingOption,
   localizeFreshnessGrade,
@@ -92,6 +93,7 @@ export default function ProductDetailClient({ product, whatsappNumber }: Product
 
   const indicativeItemTotal = (priceNum || 0) * quantity;
   const displayName = localizeProductName(product, lang);
+  const { priceText } = formatProductPriceDisplay(product, lang);
   const displayCategory = localizeCategoryBySlug(
     product.category_slug,
     product.category_name || t.allFishCatalog,
@@ -113,20 +115,20 @@ export default function ProductDetailClient({ product, whatsappNumber }: Product
         ? [
             `🐟 *ফিশ ডক – সরাসরি মাছ অর্ডার অনুরোধ*`,
             `--------------------------------------`,
-            `*মাছ:* ${product.bangla_name || product.name} (${product.name})`,
+            `*মাছ:* ${product.bangla_name || product.name}`,
             `*পরিমাণ:* ${quantity} ${product.unit}`,
             `*কাটার ধরন:* ${cuttingInstruction}`,
-            `*আনুমানিক দর:* ৳${priceNum?.toLocaleString()}/${product.unit}`,
+            `*আনুমানিক দর:* ৳${priceText}/${product.unit}`,
             `*সম্ভাব্য মোট:* ৳${indicativeItemTotal.toLocaleString()}`,
             `\nঅনুগ্রহ করে আজকের সকালের প্রাপ্যতা, ডিজিটাল স্কেলের আসল ওজন এবং চূড়ান্ত মূল্য নিশ্চিত করুন। ধন্যবাদ!`,
           ].join('\n')
         : [
             `🐟 *Fish Dock – Product Order Request*`,
             `--------------------------------------`,
-            `*Item:* ${product.name} (${product.bangla_name || ''})`,
+            `*Item:* ${product.name}`,
             `*Quantity:* ${quantity} ${product.unit}`,
             `*Cutting:* ${cuttingInstruction}`,
-            `*Listed Indicative Rate:* ৳${priceNum?.toLocaleString()}/${product.unit}`,
+            `*Listed Indicative Rate:* ৳${priceText}/${product.unit}`,
             `*Estimated Subtotal:* ৳${indicativeItemTotal.toLocaleString()}`,
             `\nPlease verify today's morning catch availability, exact fish weight on digital scale, and confirm the final price. Thank you!`,
           ].join('\n');
@@ -294,7 +296,7 @@ export default function ProductDetailClient({ product, whatsappNumber }: Product
           <div className="p-4 rounded-2xl bg-[#EBF4FA] border border-[#CFE1F0]">
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-black text-[#0B3954]">
-                ৳ {priceNum ? formatPrice(priceNum, lang) : 'N/A'}
+                ৳ {priceText}
               </span>
               <span className="text-sm font-semibold text-slate-500">
                 / {localizeUnit(product.unit, lang)}

@@ -15,6 +15,35 @@ export function formatPrice(amount: number, lang: Language): string {
   return formatDigits(formatted, lang);
 }
 
+/**
+ * Formats single price or range (e.g. "900 – 950" when price_notice_label specifies a range).
+ */
+export function formatProductPriceDisplay(product: Product, lang: Language): {
+  priceText: string;
+  isRange: boolean;
+} {
+  const notice = product.price_notice_label || '';
+  const rangeMatch = notice.match(/(\d[\d,]*)\s*[–\-/]\s*(\d[\d,]*)/);
+  if (rangeMatch) {
+    const low = Number(rangeMatch[1].replace(/,/g, ''));
+    const high = Number(rangeMatch[2].replace(/,/g, ''));
+    if (!Number.isNaN(low) && !Number.isNaN(high) && high > low) {
+      return {
+        priceText: `${formatPrice(low, lang)}–${formatPrice(high, lang)}`,
+        isRange: true,
+      };
+    }
+  }
+  const priceNum =
+    typeof product.base_price === 'string'
+      ? parseFloat(product.base_price)
+      : product.base_price;
+  return {
+    priceText: priceNum ? formatPrice(priceNum, lang) : 'N/A',
+    isRange: false,
+  };
+}
+
 const UNIT_BN: Record<string, string> = {
   kg: 'কেজি',
   gm: 'গ্রাম',
@@ -153,12 +182,15 @@ const PRODUCT_NAME_BN: Record<string, string> = {
   'Coral Fish / Bhetki': 'কোরাল / সামুদ্রিক ভেটকি',
   'Tiger Prawn (Bagda Chingri)': 'সুন্দরবনের বাগদা চিংড়ি',
   'Ayre Fish (River Ayre)': 'নদীর আইড় মাছ',
+  'Baghair Fish (River Baghair)': 'নদীর বাঘাইর মাছ',
   'Live Mud Crab (Sundarbans Kankra)': 'সুন্দরবনের জীবন্ত কাদা কাঁকড়া',
   'Boal Fish (River Boal)': 'নদীর বড় বোয়াল মাছ',
   'Live Shing Fish (Deshi Shing)': 'দেশি জ্যান্ত শিং মাছ',
+  'Live Shing Fish (Deshi Big Size)': 'দেশি বড় সাইজের শিং মাছ',
   'Shol Fish (Snakehead)': 'জ্যান্ত শোল মাছ',
   'Pabda Fish (Deshi Pabda)': 'দেশি নদীর পাবদা মাছ',
   'Magur Fish (Deshi Magur)': 'দেশি মাগুর মাছ',
+  'Magur Fish (Deshi Big Size)': 'দেশি বড় সাইজের মাগুর মাছ',
   'Tengra Fish (Deshi Tengra)': 'দেশি টেংরা মাছ',
   'Koi Fish (Climbing Perch)': 'জ্যান্ত কই মাছ',
   'Katla Fish (River Katol)': 'বড় নদীর কাতলা মাছ',
@@ -179,6 +211,7 @@ export function localizeOrderItemName(nameSnapshot: string, lang: Language): str
 const ORIGIN_BN: Record<string, string> = {
   'Padma River, Chandpur': 'পদ্মা নদী, চাঁদপুর',
   'Padma River Basin': 'পদ্মা নদী অববাহিকা',
+  'Padma & Jamuna River': 'পদ্মা ও যমুনা নদী',
   'Meghna River, Munshiganj': 'মেঘনা নদী, মুন্সিগঞ্জ',
   'Meghna River, Bhola': 'মেঘনা নদী, ভোলা',
   'Jamuna River, Sirajganj': 'যমুনা নদী, সিরাজগঞ্জ',
@@ -226,6 +259,8 @@ export function localizeWeightRange(range: string | undefined, unit: string, lan
   }
   if (lang !== 'bn') return range;
   const res = range
+    .replace(/Large Size\s*\(Deshi\)/gi, 'বড় সাইজ (দেশি)')
+    .replace(/Large Size/gi, 'বড় সাইজ')
     .replace(/\(per piece\)/gi, '(প্রতি পিস)')
     .replace(/pieces per kg/gi, 'পিস প্রতি কেজি')
     .replace(/\(bundle of\s*([^)]+?)\s*pcs\)/gi, '($1 পিসের বান্ডিল)')
@@ -241,18 +276,19 @@ const PRODUCT_DESC_BN: Record<string, string> = {
   'white-pomfret-rupchanda': 'বঙ্গোপসাগরের গভীর সমুদ্র থেকে ধরা টাটকা সাদা রূপচাঁদা। কম কাঁটা ও নরম মাখনের মতো স্বাদ, ফ্রাই বা গ্রিলের জন্য পারফেক্ট।',
   'coral-bhetki-bay-of-bengal': 'কক্সবাজার ও সেন্টমার্টিন উপকূলের তাজা সামুদ্রিক ভেটকি বা কোরাল মাছ। ফিশ ফ্রাই, স্টেক বা ফিলে বানানোর জন্য আদর্শ।',
   'tiger-prawn-bagda': 'সাতক্ষীরা ও সুন্দরবনের উপকূল থেকে সংগৃহীত বড় ও সতেজ বাগদা চিংড়ি। মালাইকারি ও ফ্রাইয়ের জন্য দুর্দান্ত।',
-  'ayre-fish-river': 'বড় আকারের কম কাঁটাযুক্ত নদীর তাজা আইড় মাছ। ভুনা ও দোপেঁয়াজার জন্য অতুলনীয় স্বাদ।',
+  'ayre-fish-river': '৬–৭ কেজি ওজনের বড় নদীর আইড় মাছ—কম কাঁটা ও সুস্বাদু মাংসের জন্য ভুনা ও দোপেঁয়াজায় অতুলনীয়।',
+  'baghair-fish-river': 'পদ্মা ও যমুনার ৭–৮ কেজি সাইজের বড় নদীর বাঘাইর মাছ। মজবুত ও কম কাঁটাযুক্ত সুস্বাদু মাছ, ঐতিহ্যবাহী ভুনা ও ঝোলের জন্য সেরা।',
   'live-mud-crab-sundarbans': 'সুন্দরবন অঞ্চল থেকে ধরা ১০০% জীবন্ত কাদা কাঁকড়া। মাংসল পা ও ভরা খোলস—মসলাদার কারি বা গার্লিক রোস্টের জন্য সেরা।',
-  'boal-fish-river': 'ভোলা ও মেঘনার তাজা বড় বোয়াল মাছ। কোলাজেন সমৃদ্ধ নরম মাংস ও ঝাল বোয়াল ভুনার জন্য অনন্য।',
-  'live-shing-fish-deshi': 'নেত্রকোনার হাওর থেকে আনা ১০০% জ্যান্ত দেশি শিং মাছ। পুষ্টিগুণ ও অসুস্থতা পরবর্তী ঝোল রান্নার জন্য অতুলনীয়।',
+  'boal-fish-river': 'ভোলা ও মেঘনার ৬–৭ কেজি ওজনের বড় নদীর বোয়াল মাছ। কোলাজেন সমৃদ্ধ নরম মাংস ও ঝাল বোয়াল ভুনার জন্য অনন্য।',
+  'live-shing-fish-deshi': 'বড় সাইজের খাঁটি দেশি শিং মাছ। পুষ্টিগুণ ও স্বাস্থ্যকর ঝোল রান্নার জন্য অতুলনীয়।',
   'shol-fish-snakehead': 'দেশি জ্যান্ত শোল মাছ, কম কাঁটা ও দৃঢ় মাংস—শোল ভুনা বা টমেটো ঝোলের জন্য চমৎকার।',
   'pabda-fish-deshi': 'চলন বিল ও পদ্মার শাখা নদীর নরম, মোলায়েম ও আঁশহীন দেশি পাবদা মাছ। সর্ষে পাবদা ও টমেটো ঝোলের জন্য সেরা।',
-  'magur-fish-deshi': 'খাঁটি দেশি জ্যান্ত মাগুর মাছ—নরম ও পুষ্টিসমৃদ্ধ ঝোল রান্নার জন্য পরিচিত।',
+  'magur-fish-deshi': 'বড় সাইজের খাঁটি দেশি মাগুর মাছ—নরম ও পুষ্টিসমৃদ্ধ ঝোল রান্নার জন্য পরিচিত।',
   'tengra-fish-deshi': 'দেশি নদীর ছোট ডোরাকাটা টেংরা মাছ, বেগুন বা টমেটো দিয়ে ঝোল রান্নার জন্য অসাধারণ।',
-  'koi-fish-climbing-perch': 'খাঁটি দেশি জ্যান্ত কই মাছ—তেল কই ও কই ভুনার জন্য সেরা পছন্দ।',
-  'katla-fish-river': 'যমুনার গভীর স্রোতের বড় নদীর কাতলা মাছ। কাতলা কালিয়া ও মুড়িঘণ্টের জন্য আদর্শ।',
+  'koi-fish-climbing-perch': '১২ পিসে ১ কেজি বড় সাইজের খাঁটি দেশি জ্যান্ত কই মাছ—তেল কই ও কই ভুনার জন্য সেরা পছন্দ।',
+  'katla-fish-river': 'যমুনার গভীর স্রোতের ৭–৮ কেজি ওজনের বড় নদীর কাতলা মাছ। কাতলা কালিয়া ও মুড়িঘণ্টের জন্য আদর্শ।',
   'kalibaus-fish-black-rohu': 'নদীর মিষ্টি ও নরম স্বাদের কালিবাউশ মাছ, ভুনা ও সাধারণ তরকারির জন্য দারুণ।',
-  'rohu-rui-river': 'মুন্সিগঞ্জের মেঘনার তাজা নদীর রুই মাছ। উজ্জ্বল আঁশ ও মিষ্টি স্বাদ—প্রতিদিনের মাছের ঝোল ও কালিয়ার জন্য সেরা।',
+  'rohu-rui-river': 'মুন্সিগঞ্জের মেঘনার ৬–৭ কেজি সাইজের বড় নদীর রুই মাছ। উজ্জ্বল আঁশ ও মিষ্টি স্বাদ—কালিয়া ও মাছের ঝোলের জন্য সেরা।',
   'mrigal-fish-mrigel': 'নদীর তাজা মৃগেল মাছ, হালকা ও মিষ্টি স্বাদের প্রতিদিনের রান্নার উপযোগী।',
   'sarpunti-fish-silver-barb': 'মিষ্টি স্বাদের সরপুঁটি মাছ, মচমচে ভাজা ও সর্ষে রান্নার জন্য দারুণ।',
   'silver-carp': 'বড় আকারের তাজা সিলভার কার্প, সাশ্রয়ী দামে পরিবারের প্রতিদিনের কারির জন্য উপযুক্ত।',
@@ -380,6 +416,7 @@ export const TRANSLATIONS = {
     faqHeading: 'Frequently Asked Questions',
     freshCatch: 'Fresh Catch',
     indicativePrice: 'Indicative Price',
+    indicativePriceRange: 'Indicative Price Range',
     subjectToDailyCatch: 'Subject to daily catch',
     inquireWhatsapp: 'Inquire directly on WhatsApp',
     addToCart: 'Add to Cart',
@@ -595,6 +632,7 @@ export const TRANSLATIONS = {
     faqHeading: 'সচরাচর জিজ্ঞাসিত প্রশ্নোত্তর',
     freshCatch: 'তাজা সংগ্রহ',
     indicativePrice: 'আনুমানিক বাজারদর',
+    indicativePriceRange: 'আনুমানিক দর সীমা',
     subjectToDailyCatch: 'দৈনিক বাজারদর সাপেক্ষে',
     inquireWhatsapp: 'হোয়াটসঅ্যাপে সরাসরি জানতে চান',
     addToCart: 'কার্টে যোগ করুন',

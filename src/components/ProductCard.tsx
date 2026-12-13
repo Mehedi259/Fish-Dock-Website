@@ -8,7 +8,7 @@ import { useCartStore } from '@/store/cartStore';
 import { FALLBACK_FISH_IMAGE } from '@/lib/constants';
 import ShimmerImage from '@/components/ShimmerImage';
 import {
-  formatPrice,
+  formatProductPriceDisplay,
   localizeOrigin,
   localizeProductName,
   localizeUnit,
@@ -33,9 +33,8 @@ export default function ProductCard({ product, whatsappNumber = '+880 1826-34022
 
   const isLiked = mounted ? (wishlistIds || []).includes(product.id) : false;
 
-  const priceNum = typeof product.base_price === 'string'
-    ? parseFloat(product.base_price)
-    : product.base_price;
+  const displayName = localizeProductName(product, lang);
+  const { priceText, isRange } = formatProductPriceDisplay(product, lang);
 
   const handleAddToCart = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -51,8 +50,8 @@ export default function ProductCard({ product, whatsappNumber = '+880 1826-34022
     const cleanPhone = whatsappNumber.replace(/\D/g, '');
     const msg =
       lang === 'bn'
-        ? `হ্যালো ফিশ ডক! আমি নিচের মাছটি অর্ডার করতে আগ্রহী:\n🐟 *${product.bangla_name || product.name}*\nতালিকাভুক্ত দর: ৳${priceNum?.toLocaleString()}/${product.unit}\nঅনুগ্রহ করে আজকের সকালের প্রাপ্যতা ও সঠিক সাইজ নিশ্চিত করুন।`
-        : `Hello Fish Dock! I am interested in ordering:\n🐟 *${product.name}*\nListed Price: ৳${priceNum?.toLocaleString()}/${product.unit}\nPlease confirm today's morning catch availability and exact piece size.`;
+        ? `হ্যালো ফিশ ডক! আমি নিচের মাছটি অর্ডার করতে আগ্রহী:\n🐟 *${product.bangla_name || product.name}*\nতালিকাভুক্ত দর: ৳${priceText}/${localizeUnit(product.unit, lang)}\nঅনুগ্রহ করে আজকের সকালের প্রাপ্যতা ও সঠিক সাইজ নিশ্চিত করুন।`
+        : `Hello Fish Dock! I am interested in ordering:\n🐟 *${product.name}*\nListed Price: ৳${priceText}/${product.unit}\nPlease confirm today's morning catch availability and exact piece size.`;
     window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
   };
 
@@ -60,8 +59,6 @@ export default function ProductCard({ product, whatsappNumber = '+880 1826-34022
     product.primary_image_url ||
     (product.images && product.images.length > 0 ? product.images[0].image_url : null) ||
     FALLBACK_FISH_IMAGE;
-
-  const displayName = localizeProductName(product, lang);
 
   return (
     <div className="group bg-white rounded-2xl overflow-hidden border border-[#DCE8F2] shadow-[0_2px_12px_-4px_rgba(11,57,84,0.06)] hover:shadow-[0_10px_24px_-8px_rgba(11,57,84,0.14)] hover:border-[#B5CFE3] transition-all duration-300 flex flex-col justify-between">
@@ -121,7 +118,11 @@ export default function ProductCard({ product, whatsappNumber = '+880 1826-34022
           <div className="mt-2 flex items-center gap-1 text-[10px] font-semibold text-amber-800 bg-amber-50 border border-amber-200/60 px-2 py-0.5 rounded-md w-fit max-w-full">
             <AlertCircle className="w-2.5 h-2.5 shrink-0 text-amber-600" />
             <span className="truncate min-w-0">
-              {lang === 'bn' ? t.indicativePrice : product.price_notice_label || t.indicativePrice}
+              {isRange
+                ? t.indicativePriceRange
+                : lang === 'bn'
+                ? t.indicativePrice
+                : product.price_notice_label || t.indicativePrice}
             </span>
           </div>
         </div>
@@ -132,7 +133,7 @@ export default function ProductCard({ product, whatsappNumber = '+880 1826-34022
         <div className="min-w-0">
           <div className="flex items-baseline gap-1 whitespace-nowrap">
             <span className="text-[15px] sm:text-lg font-extrabold text-[#0B3954]">
-              ৳ {priceNum ? formatPrice(priceNum, lang) : 'N/A'}
+              ৳ {priceText}
             </span>
             <span className="text-[11px] sm:text-xs text-slate-500 font-medium">
               / {localizeUnit(product.unit, lang)}
